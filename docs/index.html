@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up SportsHub with your own sports addons and Cloudflare account.">
+  <title>SportsHub Setup</title>
+  <link rel="stylesheet" href="wizard.css?v=0.4.1">
+  <script type="module" src="wizard.js?v=catalog-preview"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <a class="brand" href="./">Sports<span>Hub</span></a>
+      <a href="https://github.com/reelhumann-glitch/sportshub">GitHub ↗</a>
+    </header>
+    <h1>Set up SportsHub</h1>
+    <p>Cloudflare runs your copy of SportsHub and gives it a link you can add to Nuvio.</p>
+    <p>Already installed? <a href="./update.html">Update SportsHub</a>.</p>
+    <nav aria-label="Setup progress">
+      <ol id="progress">
+        <li aria-current="step">1. Copy your AIOStreams link</li><li>2. Set up Cloudflare</li><li>3. Add to Nuvio</li>
+      </ol>
+    </nav>
+    <div class="panel">
+      <section data-step="0" aria-labelledby="sources-title">
+        <h2 id="sources-title" tabindex="-1">Copy your AIOStreams manifest link</h2>
+        <p>Save your sports configuration in AIOStreams and copy its <strong>manifest URL</strong>. Keep it handy. You’ll paste it into Cloudflare in step 2.</p>
+        <fieldset class="choices">
+          <legend>Need the SportsHub AIOStreams template?</legend>
+          <label><input type="radio" name="source" value="existing" checked> I have my AIOStreams sports configuration</label>
+          <label><input type="radio" name="source" value="setup"> Show me the template and supported add-ons</label>
+        </fieldset>
+        <div id="source-setup" hidden>
+          <p>Choose any of these sources and copy its manifest URL. If the source has a setup page, save your settings there first.</p>
+          <ul class="sources">
+            <li><a href="https://nuviosports.xyz/configure" target="_blank" rel="noopener noreferrer">NuvioLiveSports ↗</a></li>
+            <li><a href="https://cncverse.dpdns.org/" target="_blank" rel="noopener noreferrer">CNCVerse ↗</a></li>
+            <li><a href="https://pengu.uk/" target="_blank" rel="noopener noreferrer">PenguPlay ↗</a></li>
+            <li><a href="https://stremverse1.alwaysdata.net/manifest.json" target="_blank" rel="noopener noreferrer">StremVerse manifest ↗</a></li>
+            <li><a href="https://sports.nebulapro.xyz/sports" target="_blank" rel="noopener noreferrer">Nebula Sports ↗</a></li>
+          </ul>
+          <p>Enable live sports in PenguPlay or live event catalogs in CNCVerse if you use those addons.</p>
+          <p>For Nebula Sports, use the manifest generated for your setup.</p>
+          <p>Open the template in ForTheWeak, or import it by URL on your own AIOStreams instance with Live and HTTP streams enabled. Paste your configured addon manifests, save the configuration, and copy its AIOStreams manifest URL.</p>
+          <div class="actions">
+            <a class="primary cta" href="https://aiostreams.fortheweak.cloud/stremio/configure?template=https%3A%2F%2Fraw.githubusercontent.com%2Freelhumann-glitch%2Fsportshub%2Fmain%2Faiostreams-template.json" target="_blank" rel="noopener noreferrer">Open Template in Public AIOStreams ↗</a>
+            <button type="button" class="link-button" data-copy="template">Copy template URL</button>
+          </div>
+        </div>
+      </section>
+
+      <section data-step="1" aria-labelledby="deploy-title" hidden>
+        <h2 id="deploy-title" tabindex="-1">Choose what to show in Nuvio</h2>
+        <fieldset class="choices extra-sports">
+          <legend>Extra sports rows</legend>
+          <div id="extra-sports" class="choices"></div>
+          <small>These start on. Turning one off also hides those events from Live Now and Upcoming Today.</small>
+        </fieldset>
+        <details id="custom-preferences" open>
+          <summary>Catalog and language choices</summary>
+          <p>Keep the defaults or change what you want to see. SportsHub starts with the standard rows and prefers English streams.</p>
+          <fieldset class="choices">
+          <legend>Do you want to use the standard catalogs?</legend>
+          <label><input type="radio" name="catalog-mode" value="standard" checked> Yes, use the standard catalogs</label>
+          <label><input type="radio" name="catalog-mode" value="custom"> No, let me choose</label>
+          </fieldset>
+          <fieldset id="catalog-options" hidden>
+          <legend>Keep the rows you want to see in Nuvio</legend>
+          <div id="catalog-list" class="catalog-list"></div>
+          <h3>Optional league catalogs</h3>
+          <div id="league-list" class="catalog-list"></div>
+          </fieldset>
+          <fieldset class="choices">
+          <legend>Which stream languages do you want?</legend>
+          <label><input type="radio" name="language" value="preferred" checked> English preferred</label>
+          <label><input type="radio" name="language" value="english"> English only</label>
+          <label><input type="radio" name="language" value="selected"> Selected languages</label>
+          <label><input type="radio" name="language" value="any"> Any language</label>
+          <small>English preferred includes English and unlabeled feeds. SportsHub lists verified feeds first.</small>
+          </fieldset>
+          <fieldset id="language-options" hidden>
+          <legend>Select one or more languages</legend>
+          <div id="language-list" class="catalog-list"></div>
+          </fieldset>
+          <label id="unknown-option" hidden><input id="unknown-language" type="checkbox"> Include streams with unverified language</label>
+          <p id="language-deploy" hidden>In your Cloudflare settings, add the language value below under <strong>Settings → Variables and Secrets</strong> as a text setting.</p>
+          <div id="language-value-wrap" class="copy-box" hidden>
+          <label for="language-value">SPORTHUB_STREAM_LANGUAGES</label>
+          <input id="language-value" readonly>
+          <button class="secondary" type="button" data-copy="language">Copy language value</button>
+          </div>
+        </details>
+        <details class="catalog-preview" open>
+          <summary id="catalog-preview-title">Catalog rows included in your setup</summary>
+          <ul id="catalog-preview-list" aria-labelledby="catalog-preview-title"></ul>
+        </details>
+        <p id="custom-deploy" hidden>After your copy is online, open it in Cloudflare and go to <strong>Settings → Variables and Secrets</strong>. Add <code>SPORTHUB_CATALOGS</code> as a <strong>Text</strong> setting, paste the value below, then save and deploy.</p>
+        <div id="catalog-value-wrap" class="copy-box" hidden>
+          <label for="catalog-value">Catalog settings for Cloudflare</label>
+          <input id="catalog-value" readonly>
+          <button class="secondary" type="button" data-copy="catalogs">Copy catalog settings</button>
+        </div>
+        <h3>Put your copy of SportsHub online</h3>
+        <p>Cloudflare calls your hosted copy a <strong>Worker</strong>. You can use Cloudflare’s free plan and the web address it gives you.</p>
+        <a id="open-cloudflare" class="primary cta" href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Freelhumann-glitch%2Fsportshub" target="_blank" rel="noopener noreferrer">Open Cloudflare setup ↗</a>
+        <ol class="steps">
+          <li><strong>Sign in or create a free Cloudflare account.</strong> If Cloudflare asks you to connect GitHub, sign in to GitHub and follow the prompts. This lets Cloudflare copy the SportsHub code and set it up for you.</li>
+          <li><strong>Name your copy.</strong> In the <strong>Worker name</strong> box, keep the suggested name if it’s available. If Cloudflare asks for a different name, try <code>my-sportshub</code>. This name becomes the first part of your SportsHub web address.</li>
+          <li><strong>Connect AIOStreams.</strong> Paste the manifest URL from step 1 into <code>AIOSTREAMS_MANIFEST_URL</code>. Select <strong>Deploy</strong> to put your copy online. If the field doesn’t appear, follow the instructions below once the copy is online.</li>
+          <li><strong>Copy your new SportsHub address.</strong> When Cloudflare finishes, look for a link ending in <code>.workers.dev</code>, such as <code>https://my-sportshub.example.workers.dev</code>. Bring that address back here and select <strong>Continue to Nuvio</strong>.</li>
+        </ol>
+        <details>
+          <summary>I didn’t see a box for my AIOStreams link</summary>
+          <p>In Cloudflare, open <strong>Workers &amp; Pages</strong> and select the copy you just named. Go to <strong>Settings → Variables and Secrets</strong> and choose <strong>Add</strong>. Set the type to <strong>Secret</strong>, enter <code>AIOSTREAMS_MANIFEST_URL</code> as the name, and paste your AIOStreams manifest URL as the value. Save and deploy the change.</p>
+        </details>
+      </section>
+      <section data-step="2" aria-labelledby="install-title" hidden>
+        <h2 id="install-title" tabindex="-1">Install in Nuvio</h2>
+        <p>Paste the new SportsHub address you copied from Cloudflare. This is the address ending in <code>.workers.dev</code>. The wizard adds <code>/manifest.json</code> and gives you the link to install.</p>
+        <details>
+          <summary>Where do I find my SportsHub address?</summary>
+          <p>In Cloudflare, open <strong>Workers &amp; Pages</strong> and select the copy you named in step 2. Copy the address shown in <strong>Settings → Domains &amp; Routes</strong>.</p>
+        </details>
+        <div class="copy-box">
+          <label for="worker-url">Your SportsHub address from Cloudflare</label>
+          <input id="worker-url" type="url" placeholder="https://sportshub-addon.example.workers.dev" autocomplete="off">
+          <button class="secondary" type="button" data-copy="manifest">Copy install link</button>
+          <output id="manifest-preview" for="worker-url"></output>
+        </div>
+        <p>In Nuvio, open <strong>Settings → Addons → Add Addon</strong> and paste the install link.</p>
+      </section>
+      <noscript><a href="https://github.com/reelhumann-glitch/sportshub#deploy-in-your-browser">Read the setup instructions on GitHub.</a></noscript>
+      <p id="notice" role="status"></p>
+      <div class="wizard-nav">
+        <button type="button" id="back" class="secondary" hidden>Back</button>
+        <button type="button" id="next" class="primary">Continue</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
